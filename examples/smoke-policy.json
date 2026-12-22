@@ -1,0 +1,27 @@
+{
+  "name": "compose-smoke",
+  "window_seconds": 30,
+  "windows": 2,
+  "thresholds": {
+    "min_requests": 100,
+    "max_error_rate": 0.01,
+    "max_error_delta": 0.005,
+    "max_p95_seconds": 0.5,
+    "max_p95_ratio": 1.25,
+    "max_scrape_age_seconds": 15
+  },
+  "queries": {
+    "stable": {
+      "requests": "sum(increase(http_requests_total{job=\"checkout\",track=\"stable\"}[{window}]))",
+      "errors": "sum(increase(http_requests_total{job=\"checkout\",track=\"stable\",status=~\"5..\"}[{window}]))",
+      "p95_seconds": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job=\"checkout\",track=\"stable\"}[{window}])))",
+      "scrape_age_seconds": "time() - min(timestamp(up{job=\"checkout\",track=\"stable\"})) + 1000000000 * (1 - min(up{job=\"checkout\",track=\"stable\"}))"
+    },
+    "canary": {
+      "requests": "sum(increase(http_requests_total{job=\"checkout\",track=\"canary\",revision=\"{release_id}\"}[{window}]))",
+      "errors": "sum(increase(http_requests_total{job=\"checkout\",track=\"canary\",revision=\"{release_id}\",status=~\"5..\"}[{window}]))",
+      "p95_seconds": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{job=\"checkout\",track=\"canary\",revision=\"{release_id}\"}[{window}])))",
+      "scrape_age_seconds": "time() - min(timestamp(up{job=\"checkout\",track=\"canary\",revision=\"{release_id}\"})) + 1000000000 * (1 - min(up{job=\"checkout\",track=\"canary\",revision=\"{release_id}\"}))"
+    }
+  }
+}

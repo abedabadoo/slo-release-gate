@@ -1,0 +1,30 @@
+services:
+  stable:
+    image: python:3.12-alpine
+    command: [python, -u, /demo/metrics_fixture.py]
+    environment:
+      ERROR_PCT: '0.2'
+    volumes:
+      - ./examples/metrics_fixture.py:/demo/metrics_fixture.py:ro
+    read_only: true
+    user: '65534:65534'
+  canary:
+    image: python:3.12-alpine
+    command: [python, -u, /demo/metrics_fixture.py]
+    environment:
+      ERROR_PCT: '${CANARY_ERROR_PCT:-0.2}'
+    volumes:
+      - ./examples/metrics_fixture.py:/demo/metrics_fixture.py:ro
+    read_only: true
+    user: '65534:65534'
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=1h
+    ports:
+      - '127.0.0.1:19090:9090'
+    volumes:
+      - ./examples/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on: [stable, canary]

@@ -1,0 +1,14 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+scrape_configs:
+  - job_name: checkout
+    static_configs:
+      - targets: ['stable:8080']
+        labels:
+          track: stable
+          revision: baseline-01
+      - targets: ['canary:8080']
+        labels:
+          track: canary
+          revision: demo-sha-01
